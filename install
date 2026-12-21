@@ -1,0 +1,33 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+app="$HOME/Applications/Player Two.app"
+agent="$HOME/Library/LaunchAgents/com.alex.PlayerTwo.plist"
+label="gui/$(id -u)/com.alex.PlayerTwo"
+cli="$HOME/.local/bin/player-two"
+mkdir -p "$HOME/Applications" "$HOME/Library/LaunchAgents" "$HOME/.local/bin"
+if [[ -e "$app" ]]; then
+ [[ "$(plutil -extract CFBundleIdentifier raw "$app/Contents/Info.plist")" == com.alex.PlayerTwo ]]
+fi
+if [[ -e "$cli" ]]; then [[ "$(readlink "$cli")" == "$app/Contents/MacOS/PlayerTwo" ]]; fi
+codesign -v --strict "Local/Player Two.app"
+cat > Local/job.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>Label</key><string>com.alex.PlayerTwo</string>
+<key>ProgramArguments</key><array><string>$app/Contents/MacOS/PlayerTwo</string></array>
+<key>RunAtLoad</key><true/>
+<key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+<key>LimitLoadToSessionType</key><string>Aqua</string>
+</dict></plist>
+PLIST
+plutil -lint Local/job.plist
+if launchctl print "$label" >/dev/null 2>&1; then launchctl bootout "$label"; fi
+ditto "Local/Player Two.app" "$app"
+codesign -v --strict "$app"
+ln -sfn "$app/Contents/MacOS/PlayerTwo" "$cli"
+cp Local/job.plist "$agent"
+launchctl bootstrap "gui/$(id -u)" "$agent"
+sleep 1
+launchctl print "$label" | grep 'state = running'
+"$cli" status

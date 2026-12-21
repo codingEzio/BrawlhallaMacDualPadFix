@@ -1,0 +1,28 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+app="Local/Player Two.app"
+exe="$app/Contents/MacOS/PlayerTwo"
+mkdir -p "$(dirname "$exe")"
+flags=(-fobjc-arc -Wall -O2 -framework AppKit -framework CoreGraphics -framework IOKit -framework ApplicationServices)
+clang "${flags[@]}" main.m -o "$exe"
+cat > "$app/Contents/Info.plist" <<'PLIST'
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+<key>CFBundleIdentifier</key><string>com.alex.PlayerTwo</string>
+<key>CFBundleExecutable</key><string>PlayerTwo</string>
+<key>CFBundleName</key><string>Player Two</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>LSUIElement</key><true/>
+<key>NSAccessibilityUsageDescription</key><string>将 Xbox 手柄按键发送至前台的 Brawlhalla。</string>
+</dict></plist>
+PLIST
+mkdir -p "$app/Contents/Resources"
+xcrun actool --compile "$PWD/$app/Contents/Resources" --platform macosx --target-device mac \
+  --minimum-deployment-target 27.0 --app-icon PlayerTwo \
+  --output-partial-info-plist "$PWD/Local/icons.plist" "$PWD/Artwork/PlayerTwo.icon"
+/usr/libexec/PlistBuddy -c "Merge Local/icons.plist" "$app/Contents/Info.plist"
+codesign -fs "${SIGN_IDENTITY:--}" "$app"
+codesign -v --strict "$app"

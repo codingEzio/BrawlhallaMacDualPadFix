@@ -1,0 +1,10 @@
+{
+  "platform": "macOS 27, Aqua user session",
+  "setup": ["Xcode 27 with macOS SDK and actool via xcrun", "optional stable signing identity in Keychain"],
+  "commands": {"build": "./build", "test": "./test", "install": "./install", "run": "open ~/Applications/Player\\ Two.app", "check": "player-two status"},
+  "runtime": ["Xbox One USB 045e:02dd interface 0", "BrawlhallaAir", "Accessibility permission for Player Two"],
+  "storage": "com.alex.PlayerTwo user preferences",
+  "environment": {"SIGN_IDENTITY": "-"},
+  "network": false,
+  "dependencies": [{"version":"1.2","change":"Compile app-owned SVG layers with Apple Xcode actool for adaptive macOS icons. No runtime dependency."},{"version":"1.0","change":"Use built-in AppKit, IOKit, ApplicationServices and CoreGraphics from the Apple SDK. No third-party runtime or bundled libraries."}]
+}

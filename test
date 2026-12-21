@@ -1,0 +1,12 @@
+#!/bin/bash
+set -eu
+cd "$(dirname "$0")"
+mkdir -p Local
+clang -fobjc-arc tests.m -framework AppKit -o Local/tests
+Local/tests
+clang -fobjc-arc fixture.m -framework AppKit -framework CoreGraphics -framework IOKit -framework ApplicationServices -o Local/fixture
+Local/fixture
+clang -fobjc-arc config_test.m -framework AppKit -framework IOKit -o Local/config_test
+Local/config_test
+clang -fobjc-arc replay_test.m -framework AppKit -framework CoreGraphics -framework IOKit -framework ApplicationServices -o Local/replay_test
+Local/replay_test
